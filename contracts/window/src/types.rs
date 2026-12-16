@@ -122,6 +122,7 @@ pub enum Key {
     Fund(Address),
     Book(Address),
     Bid(u64),
+    Fees,
 }
 
 #[contractevent]
@@ -190,4 +191,11 @@ pub struct Sold {
     pub nav: i128,
     pub nav_at: u64,
     pub fills: u32,
+}
+
+#[contractevent]
+pub struct FeesCollected {
+    #[topic]
+    pub to: Address,
+    pub amount: i128,
 }

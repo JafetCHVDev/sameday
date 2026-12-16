@@ -215,8 +215,13 @@ impl Window {
         let cash = TokenClient::new(&env, &config.cash);
         let here = env.current_contract_address();
         cash.transfer(&here, MuxedAddress::from(seller.clone()), &receipt.cash);
+        // Fees wait here until collected, so a fee account that cannot receive
+        // cash never stops a sale.
         if receipt.fee > 0 {
-            cash.transfer(&here, MuxedAddress::from(config.fee_to), &receipt.fee);
+            let fees: i128 = env.storage().instance().get(&Key::Fees).unwrap_or(0);
+            env.storage()
+                .instance()
+                .set(&Key::Fees, &(fees + receipt.fee));
         }
         Sold {
             fund,
@@ -230,6 +235,30 @@ impl Window {
         }
         .publish(&env);
         Ok(receipt)
+    }
+
+    /// Sends the fees collected so far to the fee account. Anyone may call it.
+    pub fn collect_fees(env: Env) -> i128 {
+        let config = load_config(&env);
+        let fees: i128 = env.storage().instance().get(&Key::Fees).unwrap_or(0);
+        if fees > 0 {
+            env.storage().instance().set(&Key::Fees, &0i128);
+            TokenClient::new(&env, &config.cash).transfer(
+                &env.current_contract_address(),
+                MuxedAddress::from(config.fee_to.clone()),
+                &fees,
+            );
+            FeesCollected {
+                to: config.fee_to,
+                amount: fees,
+            }
+            .publish(&env);
+        }
+        fees
+    }
+
+    pub fn fees(env: Env) -> i128 {
+        env.storage().instance().get(&Key::Fees).unwrap_or(0)
     }
 
     /// What `sell` would pay right now. Moves nothing.

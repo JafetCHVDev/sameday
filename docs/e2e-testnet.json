@@ -1,0 +1,62 @@
+{
+  "network": "testnet",
+  "window": "CABYCCOBHC3O47MSOTNMFJ46OKGWP5YJQBVAS5AXXT2VAC77MOVGI3KT",
+  "fund": "tUSDY",
+  "at": "2026-12-16T03:05:00.343Z",
+  "steps": [
+    {
+      "name": "eager buyer bids 200 tUSD at 1 bps",
+      "buyer": "GDZDMHVLEZ4Y2QHLWMACWF6QI6O2HF2S7IDUKZ3M6IYPRKAFIKN4PZKR",
+      "bid": 8,
+      "tx": "7783b3af3eeaf61fad1aeffd887fb62dea5e6a127f31a2ddd9c790b9530b8c86"
+    },
+    {
+      "name": "seller approved by the issuer and holds shares",
+      "seller": "GCKPPFIHPTOYGWSAJRGHUXTAZBNDJINPDZZZVAD6SRSQ2CVOIKCKD65M",
+      "shares": "1,000.00"
+    },
+    {
+      "name": "quote for 100 shares",
+      "nav": 1.15685258,
+      "navAgeMin": 115,
+      "cash": "115.62",
+      "fee": "0.06",
+      "fills": 1
+    },
+    {
+      "name": "sale settles in one transaction",
+      "tx": "0df91aaa29696b76f6eae378e622b571915ecdc20fc1c3dc659d494649343c1f",
+      "cash": "115.62",
+      "fee": "0.06",
+      "fills": [
+        {
+          "bid": 8,
+          "buyer": "GDZDMHVLEZ4Y2QHLWMACWF6QI6O2HF2S7IDUKZ3M6IYPRKAFIKN4PZKR",
+          "shares": "100.00",
+          "cash": "115.67",
+          "discountBps": 1
+        }
+      ],
+      "sellerReceived": "115.62",
+      "windowHoldsFund": "0.00"
+    },
+    {
+      "name": "issuer freezes a buyer; sales skip it",
+      "tx": "272501dc0877db31e5b5c7706029600758104cdb989258abd6fd5eb61bcc268c",
+      "frozenBidStillHas": "84.33",
+      "nextFillGoesTo": "GAJ5MZAIZOP435K44R2E747A7S46YNUEJLE7MUZIJMY6REMAV6STYP5M",
+      "skipped": true
+    },
+    {
+      "name": "frozen buyer still gets its unspent cash back",
+      "tx": "a8a26a0eb58f8453f31df87475a53b860e63d298bb5e30a39b46e9f17b54df3f",
+      "refunded": "84.33"
+    },
+    {
+      "name": "oversized sale is refused before anything moves",
+      "refused": true,
+      "error": "The bids that can trade now do not add up to the size asked for."
+    }
+  ],
+  "explorer": "https://stellar.expert/explorer/testnet/contract/CABYCCOBHC3O47MSOTNMFJ46OKGWP5YJQBVAS5AXXT2VAC77MOVGI3KT"
+}

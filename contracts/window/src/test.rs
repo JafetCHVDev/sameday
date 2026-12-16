@@ -46,9 +46,10 @@ impl<'a> T<'a> {
         sac.issuer().set_flag(IssuerFlags::RevocableFlag);
         sac.issuer().set_flag(IssuerFlags::ClawbackEnabledFlag);
         let fund = sac.address();
-        let usd = env
-            .register_stellar_asset_contract_v2(Address::generate(&env))
-            .address();
+        let usd = env.register_stellar_asset_contract_v2(Address::generate(&env));
+        // The dollar works like USDC on mainnet: revocable, no approval needed.
+        usd.issuer().set_flag(IssuerFlags::RevocableFlag);
+        let usd = usd.address();
 
         let relayer = Address::generate(&env);
         let oracle_id = env.register(NavMirror, (relayer, 8u32));
@@ -179,7 +180,10 @@ fn sells_into_the_best_bids_first() {
     assert_eq!(receipt.fee, gross * 5 / 10_000);
     assert_eq!(receipt.cash, gross - receipt.fee);
     assert_eq!(t.usd.balance(&seller), receipt.cash);
+    assert_eq!(t.window.fees(), receipt.fee);
+    assert_eq!(t.window.collect_fees(), receipt.fee);
     assert_eq!(t.usd.balance(&t.fee_to), receipt.fee);
+    assert_eq!(t.window.fees(), 0);
     assert_eq!(t.fund_token.balance(&best), first);
     assert_eq!(t.fund_token.balance(&cheap), second);
     assert_eq!(t.fund_token.balance(&seller), 0);
@@ -198,9 +202,9 @@ fn the_contract_never_holds_or_needs_approval_for_fund_shares() {
 
     assert_eq!(t.fund_token.balance(&t.window.address), 0);
     assert!(!t.fund_admin.authorized(&t.window.address));
-    // Cash the bid did not spend is all the contract holds.
+    // Unspent bid cash and uncollected fees are all the contract holds.
     let left = t.window.bid(&1).cash;
-    assert_eq!(t.usd.balance(&t.window.address), left);
+    assert_eq!(t.usd.balance(&t.window.address), left + t.window.fees());
 }
 
 #[test]
@@ -600,4 +604,18 @@ fn no_fee_means_the_seller_gets_everything() {
     let r = t.window.sell(&s, &t.fund, &(100 * UNIT), &0);
     assert_eq!(r.fee, 0);
     assert_eq!(r.cash, expected(100 * UNIT, 10));
+}
+
+#[test]
+fn a_fee_account_that_cannot_receive_never_blocks_sales() {
+    let t = T::new();
+    let b = t.approved_buyer(1_000 * UNIT);
+    t.bid(&b, 1_000 * UNIT, 10);
+    // The fee account loses the right to hold cash.
+    t.usd_admin.set_authorized(&t.fee_to, &false);
+    let s = t.holder(100 * UNIT);
+    let r = t.window.sell(&s, &t.fund, &(100 * UNIT), &0);
+    assert!(r.fee > 0);
+    assert!(t.window.try_collect_fees().is_err());
+    assert_eq!(t.window.fees(), r.fee);
 }

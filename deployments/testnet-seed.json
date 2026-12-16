@@ -1,0 +1,47 @@
+[
+  {
+    "desk": "Desk A",
+    "buyer": "GAJ5MZAIZOP435K44R2E747A7S46YNUEJLE7MUZIJMY6REMAV6STYP5M",
+    "fund": "tUSDY",
+    "cash": 4000,
+    "discountBps": 10,
+    "id": 1,
+    "tx": "8f53e25f45615b2cb767799e7f8b325fb72eeb4bbc587184069ecf728b33b02d"
+  },
+  {
+    "desk": "Desk A",
+    "buyer": "GAJ5MZAIZOP435K44R2E747A7S46YNUEJLE7MUZIJMY6REMAV6STYP5M",
+    "fund": "tJTRSY",
+    "cash": 4000,
+    "discountBps": 6,
+    "id": 2,
+    "tx": "9d9c91b482bae5e009004ad862aa37c167cffdc3711d6ddd703d22df42c50f56"
+  },
+  {
+    "desk": "Desk B",
+    "buyer": "GD63GUAC27XWEFM7FIQRI5ORJT3L4WN5G5PDNFEI5OYGCXVFKTPKGOV3",
+    "fund": "tUSDY",
+    "cash": 3000,
+    "discountBps": 18,
+    "id": 3,
+    "tx": "7af0d3d889fdfa85ea346f9d5165989a1673d5bc6b48ecabed0c6ac6b4b26b86"
+  },
+  {
+    "desk": "Desk B",
+    "buyer": "GD63GUAC27XWEFM7FIQRI5ORJT3L4WN5G5PDNFEI5OYGCXVFKTPKGOV3",
+    "fund": "tJTRSY",
+    "cash": 3000,
+    "discountBps": 15,
+    "id": 4,
+    "tx": "82fb3fb229574aff644f50216888c98ba8337b824392634dffd5cdf2659e99ba"
+  },
+  {
+    "desk": "Desk C",
+    "buyer": "GDBULET6UPUL4KS5ABMPUM6CDVE7LAXVEANNPRV5Q256BMKP4U6OKZHJ",
+    "fund": "tUSDY",
+    "cash": 2500,
+    "discountBps": 35,
+    "id": 5,
+    "tx": "dc5ae9b0a3a8fe562185c33c2e147583bf9c23785e67d69a0f5b123bf26b918b"
+  }
+]
