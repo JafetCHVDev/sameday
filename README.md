@@ -92,7 +92,10 @@ the sale.
 - **Small admin.** The admin lists and pauses funds. It cannot touch bids, the
   fee is fixed at creation (capped at 0.10%, set to 0.05%), and there is no
   upgrade function.
-- **Bounded work.** At most 20 bids per fund, so a sale fits network limits.
+- **Bounded work.** At most 20 bids per fund. A sale that crossed all 20 on
+  testnet used 12.5M instructions, 26 written entries and a 0.047 XLM resource
+  fee ([`0524556c...`](https://stellar.expert/explorer/testnet/tx/0524556cb310d8b0b281a28720053928622e1c98d99f21e9af694ae2d730b1b6),
+  `node scripts/stress.ts`), well inside network limits.
 
 ## What is on testnet
 
