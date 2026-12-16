@@ -84,3 +84,68 @@ impl DemoIssuer {
         env.storage().instance().get(&Key::Grants).unwrap()
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::{
+        testutils::{Address as _, IssuerFlags},
+        token::TokenClient,
+        vec,
+    };
+
+    fn setup() -> (Env, DemoIssuerClient<'static>, Address, Address) {
+        let env = Env::default();
+        env.mock_all_auths();
+        let fund = env.register_stellar_asset_contract_v2(Address::generate(&env));
+        fund.issuer().set_flag(IssuerFlags::RequiredFlag);
+        fund.issuer().set_flag(IssuerFlags::RevocableFlag);
+        let cash = env.register_stellar_asset_contract_v2(Address::generate(&env));
+        let grants = vec![
+            &env,
+            Grant {
+                token: cash.address(),
+                amount: 500,
+                needs_approval: false,
+            },
+            Grant {
+                token: fund.address(),
+                amount: 100,
+                needs_approval: true,
+            },
+        ];
+        let id = env.register(DemoIssuer, (grants,));
+        StellarAssetClient::new(&env, &fund.address()).set_admin(&id);
+        StellarAssetClient::new(&env, &cash.address()).set_admin(&id);
+        let c = DemoIssuerClient::new(&env, &id);
+        (env, c, fund.address(), cash.address())
+    }
+
+    #[test]
+    fn approves_and_funds_once_a_day() {
+        let (env, c, fund, cash) = setup();
+        let me = Address::generate(&env);
+        c.onboard(&me);
+        assert!(StellarAssetClient::new(&env, &fund).authorized(&me));
+        assert_eq!(TokenClient::new(&env, &fund).balance(&me), 100);
+        assert_eq!(TokenClient::new(&env, &cash).balance(&me), 500);
+        assert_eq!(c.try_onboard(&me), Err(Ok(Error::AlreadyServedToday)));
+    }
+
+    #[test]
+    fn investors_can_only_freeze_themselves() {
+        let (env, c, fund, cash) = setup();
+        let me = Address::generate(&env);
+        c.onboard(&me);
+        c.set_own_freeze(&me, &fund, &true);
+        assert_eq!(env.auths()[0].0, me);
+        assert!(!StellarAssetClient::new(&env, &fund).authorized(&me));
+        c.set_own_freeze(&me, &fund, &false);
+        assert!(StellarAssetClient::new(&env, &fund).authorized(&me));
+        // The dollar is not a fund, so it cannot be frozen through here.
+        assert_eq!(
+            c.try_set_own_freeze(&me, &cash, &true),
+            Err(Ok(Error::UnknownFund))
+        );
+    }
+}

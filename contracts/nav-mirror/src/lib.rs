@@ -84,3 +84,39 @@ impl NavMirror {
             .unwrap_or(Vec::new(&env))
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::{symbol_short, testutils::Address as _};
+
+    #[test]
+    fn serves_what_the_relayer_wrote() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let relayer = Address::generate(&env);
+        let id = env.register(NavMirror, (relayer.clone(), 8u32));
+        let c = NavMirrorClient::new(&env, &id);
+        let usdy = Asset::Other(symbol_short!("USDY"));
+        assert_eq!(c.lastprice(&usdy), None);
+        c.set_price(&usdy, &115_685_258, &1_797_383_410);
+        assert_eq!(env.auths()[0].0, relayer);
+        assert_eq!(
+            c.lastprice(&usdy),
+            Some(PriceData {
+                price: 115_685_258,
+                timestamp: 1_797_383_410
+            })
+        );
+        assert_eq!(c.decimals(), 8);
+        assert_eq!(c.assets().len(), 1);
+    }
+
+    #[test]
+    #[should_panic]
+    fn nobody_else_can_write() {
+        let env = Env::default();
+        let id = env.register(NavMirror, (Address::generate(&env), 8u32));
+        NavMirrorClient::new(&env, &id).set_price(&Asset::Other(symbol_short!("USDY")), &1, &1);
+    }
+}

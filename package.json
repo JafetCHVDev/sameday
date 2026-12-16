@@ -10,7 +10,8 @@
     "mirror": "node scripts/mirror-nav.ts",
     "seed": "node scripts/seed.ts",
     "e2e": "node scripts/e2e.ts",
-    "test": "cargo test && node --test app/src/lib/*.test.ts"
+    "test": "node --test app/src/lib/*.test.ts",
+    "test:all": "cargo test && npm test"
   },
   "engines": {
     "node": ">=24"

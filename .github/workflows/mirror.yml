@@ -1,0 +1,21 @@
+# Keeps the testnet NAV mirror in step with RedStone on mainnet. Each run copies
+# the latest price with RedStone's own timestamp; it writes nothing when the
+# price has not changed.
+name: mirror-nav
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node scripts/mirror-nav.ts
+        env:
+          RELAYER_SECRET: ${{ secrets.RELAYER_SECRET }}
