@@ -30,6 +30,15 @@ approve the contract itself, and frozen or clawed back balances would break it.
 RedStone found no gated fund held by any smart contract. A holder who needs
 cash today has to wait for redemption.
 
+## Who it is for
+
+- **Holders who need cash before redemption pays:** company treasuries, funds and
+  protocols that park dollars in a tokenized treasury fund.
+- **Trading desks the issuer has approved:** they earn the discount, then redeem
+  at NAV or keep the shares.
+- **Issuers:** holders get a way out, with no new integration and no loss of
+  control.
+
 ## How Sameday works
 
 1. **Buyers bid.** A trading desk the issuer has approved locks dollars and
@@ -139,7 +148,15 @@ works too.
 
 ## How to run
 
-Requirements: Rust with the `wasm32v1-none` target, Stellar CLI 30 or later,
+The shortest way is the [live demo](https://jafetchvdev.github.io/sameday/). To
+run the app yourself you only need Node 24 or later, with no environment
+variables and no keys:
+
+```bash
+npm install && npm run dev    # http://localhost:5173, against the testnet contracts above
+```
+
+For the contracts and tests: Rust with the `wasm32v1-none` target, Stellar CLI 30 or later,
 Node 24 or later.
 
 ```bash
