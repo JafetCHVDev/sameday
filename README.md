@@ -12,7 +12,7 @@ The contract never holds a single fund share. Shares move straight from seller
 to buyer, so the issuer never has to approve a contract, and its approval,
 freeze and clawback controls keep working on every trade.
 
-- Live demo on testnet: _link added at submission_
+- Live demo on testnet: https://jafetchvdev.github.io/sameday/
 - Window contract: [`CAMDZIV3GBWYHH2CGMX3PSWXD2OMYYNEYQBAOXLAAFGA7JPUTHJOFOCZ`](https://stellar.expert/explorer/testnet/contract/CAMDZIV3GBWYHH2CGMX3PSWXD2OMYYNEYQBAOXLAAFGA7JPUTHJOFOCZ)
 - End-to-end run with transaction hashes: [`docs/e2e-testnet.json`](docs/e2e-testnet.json)
 
