@@ -166,6 +166,15 @@ npm test             # app number handling tests
 npm run dev          # the app on http://localhost:5173, against the testnet contracts above
 ```
 
+To check the live deployment without any keys (NAVs match RedStone mainnet, guard open,
+books funded, window holds no shares, every recorded transaction succeeded):
+
+```bash
+npm run verify
+```
+
+Agents and judges cloning the repo can also start from [`AGENTS.md`](AGENTS.md).
+
 To deploy your own copy to testnet from nothing:
 
 ```bash
