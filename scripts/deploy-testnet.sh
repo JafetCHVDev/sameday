@@ -72,7 +72,7 @@ cat > deployments/testnet.json <<J
   "cash": { "code": "tUSD", "issuer": "$CASH_ISSUER", "contract": "${SAC[tUSD]}" },
   "funds": [
     { "code": "tUSDY", "contract": "${SAC[tUSDY]}", "mirrors": "USDY", "mainnetFeed": "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP", "issuer": "Ondo", "redemptionDays": 3 },
-    { "code": "tJTRSY", "contract": "${SAC[tJTRSY]}", "mirrors": "deJTRSY", "mainnetFeed": "CBI7UCH5KGSVQRO5H4SUCZUTZABCITZLRHQQZTWL2TK4RZ72TAR6IHRV", "issuer": "Centrifuge (Janus Henderson Anemoy Treasury)", "redemptionDays": 1 }
+    { "code": "tJTRSY", "contract": "${SAC[tJTRSY]}", "mirrors": "deJTRSY", "mainnetFeed": "CBI7UCH5KGSVQRO5H4SUCZUTZABCITZLRHQQZTWL2TK4RZ72TAR6IHRV", "issuer": "Janus Henderson Anemoy, via Centrifuge", "redemptionDays": 1 }
   ],
   "window": null
 }

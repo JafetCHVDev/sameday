@@ -34,6 +34,8 @@ export function SellPanel({ fund, market, signer, holdings, onDone }: {
     return () => { live = false; clearTimeout(t); };
   }, [text, fund.contract, seller, market?.book.length, market?.nav?.timestamp]);
 
+  const mine = holdings?.funds[fund.code];
+  const frozen = !!mine && !mine.approved && mine.shares > 0n;
   const tooMuch = !!signer && !!shares && shares > held;
   const atNav = q ? (q.shares * q.nav) / 10n ** 8n : 0n;
 
@@ -71,7 +73,12 @@ export function SellPanel({ fund, market, signer, holdings, onDone }: {
       </label>
 
       {qErr && <div className="note warn">{qErr}</div>}
-      {q && (
+      {frozen && (
+        <div className="note warn">
+          The issuer has frozen this account for {fund.code}, so it cannot sell. The contract cannot override that.
+        </div>
+      )}
+      {q && !frozen && (
         <div className="quote">
           <div className="quote-main">
             <span>You receive now</span>
@@ -100,7 +107,7 @@ export function SellPanel({ fund, market, signer, holdings, onDone }: {
       )}
 
       {tooMuch && <div className="note warn">You only hold {formatAmount(held)} {fund.code}.</div>}
-      <button className="btn primary wide" disabled={!signer || !q || busy || tooMuch} onClick={go}>
+      <button className="btn primary wide" disabled={!signer || !q || busy || tooMuch || frozen} onClick={go}>
         {!signer ? 'Open a demo account or connect a wallet to sell' : busy ? 'Selling...' : `Sell ${shares ? formatAmount(shares) : ''} ${fund.code}`}
       </button>
       <TxResult outcome={outcome} />

@@ -19,6 +19,7 @@ export function BidPanel({ fund, market, signer, holdings, onDone }: {
   const nav = market?.nav?.price ?? market?.raw?.price ?? 0n;
   const net = nav ? (nav * BigInt(10_000 - bps)) / 10_000n : 0n;
   const approved = holdings?.funds[fund.code]?.approved ?? false;
+  const frozen = !approved && (holdings?.funds[fund.code]?.shares ?? 0n) > 0n;
   const mine = (holdings?.bids ?? []).filter((b) => b.fund === fund.contract);
   const yieldPa = impliedYearlyYield(bps, fund.redemptionDays);
 
@@ -86,7 +87,7 @@ export function BidPanel({ fund, market, signer, holdings, onDone }: {
           <div><dt>Yearly return if you redeem in {fund.redemptionDays} day{fund.redemptionDays === 1 ? '' : 's'}</dt><dd className="mono">{formatPct(yieldPa)}</dd></div>
         </dl>
       </div>
-      {signer && !approved && <div className="note warn">This account is not approved for {fund.code}. Use "Get test assets" in the account panel.</div>}
+      {signer && !approved && <div className="note warn">{frozen ? `The issuer has frozen this account for ${fund.code}. Open bids are skipped, and you can still cancel them.` : `This account is not approved for ${fund.code}. Use "Get test assets" in the account panel.`}</div>}
       <button className="btn primary wide" disabled={!signer || !cash || !approved || busy} onClick={submit}>
         {!signer ? 'Open a demo account or connect a wallet to bid' : busy ? 'Working...' : `Place bid at ${bps} bps`}
       </button>

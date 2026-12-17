@@ -102,6 +102,9 @@ the sale.
   `node scripts/stress.ts` repeats the run; the numbers are in
   [`docs/stress-testnet.json`](docs/stress-testnet.json).
 
+Threats, the test behind each defence, and the risks that remain are in
+[`docs/security.md`](docs/security.md).
+
 ## What is on testnet
 
 | Contract | Address | Role |
@@ -165,7 +168,7 @@ contracts/nav-mirror   testnet copy of RedStone's SEP-40 interface
 contracts/demo-issuer  testnet stand-in for a fund issuer
 app/                   React app (Vite, stellar-sdk, Stellar Wallets Kit)
 scripts/               deploy, seed, mirror and end-to-end scripts
-docs/                  end-to-end and stress reports
+docs/                  security notes, end-to-end and stress reports
 ```
 
 ## Limits, stated plainly
