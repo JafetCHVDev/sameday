@@ -10,7 +10,7 @@ const tok = async (id: string, who: string) => BigInt((await (await client(id)).
 const ok = (x: any) => (x && typeof x.unwrap === 'function' ? x.unwrap() : x);
 const hashOf = (s: any) => s.sendTransactionResponse?.hash ?? s.getTransactionResponse?.txHash;
 
-// A small, eager buyer at 1 bps so the sale has to cross two bids.
+// A small, eager buyer at 1 bps, ahead of the seeded desks.
 const eager = await newInvestor();
 const eagerWin = await client(dep.window, eager);
 const placed = await (await eagerWin.place_bid({ buyer: eager.publicKey(), fund: fund.contract, cash: 200n * UNIT, discount_bps: 1, max_nav: 2n * 10n ** 8n, expires_at: BigInt(Math.floor(Date.now() / 1000) + 86_400) } as any)).signAndSend();

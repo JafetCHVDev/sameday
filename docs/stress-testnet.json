@@ -1,0 +1,24 @@
+{
+  "window": "CCCXEIUCQA7KRTHDA47AZRU2RAXJLVET4HN2M77BDRN5RWZRJGMXITHQ",
+  "bid": {
+    "instructions": 7998273,
+    "diskReadBytes": 2720,
+    "writeBytes": 2848,
+    "readEntries": 48,
+    "writeEntries": 5,
+    "resourceFeeXlm": 0.4559415,
+    "tx": "03e91320935b55ddadaa59b3fb8e44bc4fb464ab12201b17b544c8f776b260c1"
+  },
+  "sale": {
+    "fills": 20,
+    "buyers": 20,
+    "cash": 1963.3666007,
+    "instructions": 13545728,
+    "diskReadBytes": 2720,
+    "writeBytes": 11956,
+    "readEntries": 9,
+    "writeEntries": 45,
+    "resourceFeeXlm": 0.0671803,
+    "tx": "dc209079ed61843737a570940f1a217c73291e3762bca82540eac552217ae0cc"
+  }
+}

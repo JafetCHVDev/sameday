@@ -40,7 +40,7 @@ export const ERRORS: Record<number, string> = {
   7: 'Discounts above 20% are not accepted.',
   8: 'Expiry must be in the future and within 90 days.',
   9: 'The issuer has not approved this account to hold the fund.',
-  10: 'The book is full and your discount is not better than the worst bid.',
+  10: 'The book is full. Offer a smaller discount, or more cash at the same discount.',
   11: 'Not enough bids right now to buy that many shares.',
   12: 'The price moved and the sale would pay less than your minimum.',
   13: 'The oracle has no price for this fund.',
@@ -49,6 +49,7 @@ export const ERRORS: Record<number, string> = {
   16: 'NAV moved more than this fund can move in a day, so sales are stopped.',
   17: 'The dollar token is off its peg, so sales are stopped.',
   18: 'Amount too large.',
+  19: 'Your highest NAV is below the current NAV, so the bid could never trade.',
 };
 
 export function explain(e: unknown): string {
@@ -65,6 +66,7 @@ export function explain(e: unknown): string {
   if (text.includes('do not add up to the size')) return ERRORS[11];
   if (text.includes('further than this fund can plausibly move')) return ERRORS[16];
   if (text.includes('too far from one dollar')) return ERRORS[17];
+  if (text.includes('could never trade')) return ERRORS[19];
   const own = Object.values(ERRORS).find((m) => text.includes(m));
   if (own) return own;
   return text.length > 220 ? text.slice(0, 220) + '...' : text;

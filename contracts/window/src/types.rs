@@ -27,6 +27,8 @@ pub enum Error {
     /// The settlement dollar is too far from one dollar.
     CashOffPeg = 17,
     Overflow = 18,
+    /// A bid whose highest NAV is below today's could never trade.
+    MaxNavTooLow = 19,
 }
 
 #[contracttype]

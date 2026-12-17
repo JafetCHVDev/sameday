@@ -137,6 +137,12 @@ impl Window {
         if !can_hold(&env, &fund, &buyer) {
             return Err(Error::BuyerNotApproved);
         }
+        // Bids stay open while the oracle is down, so fall back to the last
+        // accepted price.
+        let nav = guard::check_nav(&env, &state).map_or(state.reference.price, |p| p.price);
+        if max_nav < nav {
+            return Err(Error::MaxNavTooLow);
+        }
 
         let id: u64 = env.storage().instance().get(&Key::NextBid).unwrap_or(1);
         let bid = Bid {
@@ -149,7 +155,7 @@ impl Window {
             expires_at,
             bought: 0,
         };
-        insert_in_book(&env, &bid)?;
+        insert_in_book(&env, &bid, nav)?;
         env.storage().instance().set(&Key::NextBid, &(id + 1));
         save_bid(&env, &bid);
         TokenClient::new(&env, &config.cash).transfer(
@@ -439,32 +445,52 @@ fn can_hold(env: &Env, fund: &Address, who: &Address) -> bool {
     )
 }
 
-fn insert_in_book(env: &Env, bid: &Bid) -> Result<(), Error> {
+/// Adds a bid behind every bid at the same price or better. A full book first
+/// drops bids that cannot trade, then its weakest bid, if the new one beats it.
+/// Dropped bids stay refundable, so nobody can hold a place for free.
+fn insert_in_book(env: &Env, bid: &Bid, nav: i128) -> Result<(), Error> {
     let now = env.ledger().timestamp();
-    let mut book: Vec<BookEntry> = Vec::new(env);
+    let mut open: Vec<Bid> = Vec::new(env);
     for e in load_book(env, &bid.fund).iter() {
-        if load_bid(env, e.id).is_ok_and(|b| b.expires_at > now) {
-            book.push_back(e);
+        if let Ok(b) = load_bid(env, e.id) {
+            if b.expires_at > now {
+                open.push_back(b);
+            }
         }
+    }
+    if open.len() >= MAX_BOOK {
+        let mut live: Vec<Bid> = Vec::new(env);
+        for b in open.iter() {
+            if b.max_nav >= nav && can_hold(env, &bid.fund, &b.buyer) {
+                live.push_back(b);
+            } else {
+                publish_outbid(env, &b);
+            }
+        }
+        open = live;
+    }
+    if open.len() >= MAX_BOOK {
+        let (at, weakest) = weakest(&open).ok_or(Error::BookFull)?;
+        let better = bid.discount_bps < weakest.discount_bps
+            || (bid.discount_bps == weakest.discount_bps && bid.cash > weakest.cash);
+        if !better {
+            return Err(Error::BookFull);
+        }
+        open.remove(at);
+        publish_outbid(env, &weakest);
+    }
+
+    let mut book: Vec<BookEntry> = Vec::new(env);
+    for b in open.iter() {
+        book.push_back(BookEntry {
+            id: b.id,
+            discount_bps: b.discount_bps,
+        });
     }
     let at = book
         .iter()
         .position(|e| e.discount_bps > bid.discount_bps)
         .map_or(book.len(), |i| i as u32);
-    if book.len() >= MAX_BOOK {
-        // Full: a strictly better price pushes out the worst bid, which stays
-        // refundable. Junk bids therefore cannot lock others out.
-        if at == book.len() {
-            return Err(Error::BookFull);
-        }
-        if let Some(worst) = book.pop_back() {
-            BidOutbid {
-                fund: bid.fund.clone(),
-                id: worst.id,
-            }
-            .publish(env);
-        }
-    }
     book.insert(
         at,
         BookEntry {
@@ -474,6 +500,30 @@ fn insert_in_book(env: &Env, bid: &Bid) -> Result<(), Error> {
     );
     save_book(env, &bid.fund, &book);
     Ok(())
+}
+
+/// The bid with the highest discount; among equals the least cash, then the
+/// newest.
+fn weakest(bids: &Vec<Bid>) -> Option<(u32, Bid)> {
+    let mut out: Option<(u32, Bid)> = None;
+    for (i, b) in bids.iter().enumerate() {
+        let weaker = out.as_ref().is_none_or(|(_, w)| {
+            b.discount_bps > w.discount_bps
+                || (b.discount_bps == w.discount_bps && b.cash <= w.cash)
+        });
+        if weaker {
+            out = Some((i as u32, b));
+        }
+    }
+    out
+}
+
+fn publish_outbid(env: &Env, bid: &Bid) {
+    BidOutbid {
+        fund: bid.fund.clone(),
+        id: bid.id,
+    }
+    .publish(env);
 }
 
 fn roll_reference(env: &Env, fund: &Address, state: &mut FundState, price: &PriceData) {

@@ -478,6 +478,9 @@ fn cancelling_works_when_everything_else_is_broken() {
 #[test]
 fn a_full_book_takes_only_better_prices() {
     let t = T::new();
+    // The test host's own bookkeeping runs out here, not the contract's budget:
+    // scripts/stress.ts measures this case on testnet.
+    t.env.cost_estimate().budget().reset_unlimited();
     for i in 0..MAX_BOOK {
         let b = t.approved_buyer(100 * UNIT);
         t.bid(&b, 100 * UNIT, 100 + i);
@@ -618,4 +621,77 @@ fn a_fee_account_that_cannot_receive_never_blocks_sales() {
     assert!(r.fee > 0);
     assert!(t.window.try_collect_fees().is_err());
     assert_eq!(t.window.fees(), r.fee);
+}
+
+#[test]
+fn a_bid_capped_below_nav_is_refused() {
+    let t = T::new();
+    let b = t.approved_buyer(1_000 * UNIT);
+    let until = t.now() + DAY;
+    let r = t
+        .window
+        .try_place_bid(&b, &t.fund, &(100 * UNIT), &0, &(NAV - 1), &until);
+    assert_eq!(r, Err(Ok(Error::MaxNavTooLow)));
+    assert_eq!(t.usd.balance(&b), 1_000 * UNIT);
+}
+
+#[test]
+fn bids_that_cannot_trade_give_up_their_place_when_the_book_is_full() {
+    let t = T::new();
+    let until = t.now() + 7 * DAY;
+    // Nineteen zero-discount bids that stop trading as soon as NAV ticks up,
+    // and one from a buyer the issuer then freezes.
+    let squatter = t.approved_buyer(1_900 * UNIT);
+    for _ in 0..MAX_BOOK - 1 {
+        t.window
+            .place_bid(&squatter, &t.fund, &(100 * UNIT), &0, &NAV, &until);
+    }
+    let frozen = t.approved_buyer(100 * UNIT);
+    let frozen_bid = t.bid(&frozen, 100 * UNIT, 0);
+    t.fund_admin.set_authorized(&frozen, &false);
+    t.advance(3_600);
+    t.set_nav(NAV + 1, t.now());
+
+    let desk = t.approved_buyer(1_000 * UNIT);
+    let id = t.bid(&desk, 1_000 * UNIT, 10);
+    let book = t.window.book(&t.fund);
+    assert_eq!(book.len(), 1);
+    assert_eq!(book.get(0).unwrap().id, id);
+    // Everyone who lost a place can still take the cash back.
+    assert_eq!(t.window.cancel_bid(&1), 100 * UNIT);
+    assert_eq!(t.window.cancel_bid(&frozen_bid), 100 * UNIT);
+}
+
+#[test]
+fn at_the_same_price_a_larger_bid_replaces_the_smallest() {
+    let t = T::new();
+    // The test host's own bookkeeping runs out here, not the contract's budget:
+    // scripts/stress.ts measures this case on testnet.
+    t.env.cost_estimate().budget().reset_unlimited();
+    for i in 0..MAX_BOOK {
+        let cash = if i == 7 { 100 } else { 200 } * UNIT;
+        let b = t.approved_buyer(cash);
+        t.bid(&b, cash, 0);
+    }
+    let desk = t.approved_buyer(1_000 * UNIT);
+    let same = t
+        .window
+        .try_place_bid(&desk, &t.fund, &(100 * UNIT), &0, &NAV, &(t.now() + DAY));
+    assert_eq!(same, Err(Ok(Error::BookFull)));
+
+    let id = t.bid(&desk, 900 * UNIT, 0);
+    let book = t.window.book(&t.fund);
+    assert_eq!(book.len(), MAX_BOOK);
+    assert_eq!(book.last().unwrap().id, id);
+    assert!(book.iter().all(|b| b.id != 8));
+    assert_eq!(t.window.cancel_bid(&8), 100 * UNIT);
+}
+
+#[test]
+fn bids_can_be_placed_while_the_price_is_stale() {
+    let t = T::new();
+    t.advance(3 * DAY);
+    let b = t.approved_buyer(100 * UNIT);
+    t.bid(&b, 100 * UNIT, 10);
+    assert_eq!(t.window.book(&t.fund).len(), 1);
 }

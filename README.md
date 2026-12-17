@@ -13,7 +13,7 @@ to buyer, so the issuer never has to approve a contract, and its approval,
 freeze and clawback controls keep working on every trade.
 
 - Live demo on testnet: _link added at submission_
-- Window contract: [`CABYCCOBHC3O47MSOTNMFJ46OKGWP5YJQBVAS5AXXT2VAC77MOVGI3KT`](https://stellar.expert/explorer/testnet/contract/CABYCCOBHC3O47MSOTNMFJ46OKGWP5YJQBVAS5AXXT2VAC77MOVGI3KT)
+- Window contract: [`CAMDZIV3GBWYHH2CGMX3PSWXD2OMYYNEYQBAOXLAAFGA7JPUTHJOFOCZ`](https://stellar.expert/explorer/testnet/contract/CAMDZIV3GBWYHH2CGMX3PSWXD2OMYYNEYQBAOXLAAFGA7JPUTHJOFOCZ)
 - End-to-end run with transaction hashes: [`docs/e2e-testnet.json`](docs/e2e-testnet.json)
 
 ## The problem
@@ -85,28 +85,33 @@ the sale.
 - **Cancel always works.** `cancel_bid` does not read the oracle, the issuer or
   the pause flag. A buyer can always take back unspent dollars.
 - **No blocking.** A buyer whose transfer fails (frozen, deauthorized) is
-  skipped instead of failing the sale. A full book only takes a better price,
-  which pushes out the worst bid; that bid keeps its dollars.
+  skipped instead of failing the sale.
+- **No squatting.** A bid that could never trade is refused. When the book is
+  full, bids that can no longer trade (frozen buyer, NAV above their cap) lose
+  their place first, then the weakest bid goes to a better price or to more
+  cash at the same price. Every bid that loses its place keeps its dollars.
 - **Fees cannot block sales.** Fees build up in the contract and anyone can
   send them to the fee account with `collect_fees`.
 - **Small admin.** The admin lists and pauses funds. It cannot touch bids, the
   fee is fixed at creation (capped at 0.10%, set to 0.05%), and there is no
   upgrade function.
-- **Bounded work.** At most 20 bids per fund. A sale that crossed all 20 on
-  testnet used 12.5M instructions, 26 written entries and a 0.047 XLM resource
-  fee ([`0524556c...`](https://stellar.expert/explorer/testnet/tx/0524556cb310d8b0b281a28720053928622e1c98d99f21e9af694ae2d730b1b6),
-  `node scripts/stress.ts`), well inside network limits.
+- **Bounded work.** At most 20 bids per fund. The worst case, a sale that
+  crosses 20 bids from 20 different buyers, went through on testnet with 13.5M
+  instructions, 45 written entries and a 0.067 XLM resource fee
+  ([`dc209079...`](https://stellar.expert/explorer/testnet/tx/dc209079ed61843737a570940f1a217c73291e3762bca82540eac552217ae0cc)).
+  `node scripts/stress.ts` repeats the run; the numbers are in
+  [`docs/stress-testnet.json`](docs/stress-testnet.json).
 
 ## What is on testnet
 
 | Contract | Address | Role |
 | --- | --- | --- |
-| Window | `CABYCCOBHC3O47MSOTNMFJ46OKGWP5YJQBVAS5AXXT2VAC77MOVGI3KT` | Bids, sales, price guard |
-| NAV mirror | `CDGU7KAJDXHTTCJCIW7BCLFJ4T7TFEA5NPEWT5TBUXMJLF3CA2YNJF5R` | Copies RedStone mainnet NAVs to testnet |
-| Demo issuer | `CAZC3WM6NFDD3MECCWKVSU5AQOJ7GAHKKCCENZU7WH6V7U33JERYEFEO` | Plays the issuer: approves holders, hands out test assets |
-| tUSDY | `CDNWZPBWPZM3X4F4NV63R6VWO3DEPLCABNETFTSIVMQBNIZKL7WGMIXN` | Test fund priced like Ondo USDY, redemption 3 days |
-| tJTRSY | `CBMAL3WH3FLEFNBUJQH7KJU6GT2T6XXK2UMP3STZJUZHIK6VLLWQBH6A` | Test fund priced like Centrifuge deJTRSY, redemption 1 day |
-| tUSD | `CAJPX6VOBKOBJAKUGZMECGFGSCDSX5A7TDUP4VLQZXT3LRDTFAM2FI63` | Test dollar |
+| Window | `CAMDZIV3GBWYHH2CGMX3PSWXD2OMYYNEYQBAOXLAAFGA7JPUTHJOFOCZ` | Bids, sales, price guard |
+| NAV mirror | `CAN7YOCFDDEYPMFL76Z3GSKUQ6NPGHCC5KSTVHIPZOQOQC7IXFWZC4UK` | Copies RedStone mainnet NAVs to testnet |
+| Demo issuer | `CD6MQYC2CJBD2R2OQI352E4KKA3EF3BWM4JNPPRRWEBYCDMQLUFD6N3X` | Plays the issuer: approves holders, hands out test assets |
+| tUSDY | `CDNFGWZABEV2OGHMKVL63GQIJPFSKAMMHDKBCLKKIRKZHK5OZ2HVFEDH` | Test fund priced like Ondo USDY, redemption 3 days |
+| tJTRSY | `CC5GNWHAHJFG4PHWXAO4CSJQZ6MVBDBDYPALFCFS4KR6VBWEPCD72A2F` | Test fund priced like Centrifuge deJTRSY, redemption 1 day |
+| tUSD | `CAJA4ZD77XU5SNAU5TNK7NH4KDKK6BFPQPKJ4X2DQIC2MWQB3NYIAHT2` | Test dollar |
 | USDC peg | `CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63` | Reflector's public testnet oracle |
 
 The fund assets are issued with the strictest flags (approval required,
@@ -136,7 +141,7 @@ Node 24 or later.
 
 ```bash
 npm install
-cargo test           # 27 contract tests
+cargo test           # 31 contract tests
 npm test             # app number handling tests
 npm run dev          # the app on http://localhost:5173, against the testnet contracts above
 ```
@@ -160,7 +165,7 @@ contracts/nav-mirror   testnet copy of RedStone's SEP-40 interface
 contracts/demo-issuer  testnet stand-in for a fund issuer
 app/                   React app (Vite, stellar-sdk, Stellar Wallets Kit)
 scripts/               deploy, seed, mirror and end-to-end scripts
-docs/                  end-to-end report
+docs/                  end-to-end and stress reports
 ```
 
 ## Limits, stated plainly
