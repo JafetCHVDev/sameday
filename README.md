@@ -2,6 +2,9 @@
 
 **Same-day cash for tokenized funds on Stellar.**
 
+[![ci](https://github.com/JafetCHVDev/sameday/actions/workflows/ci.yml/badge.svg)](https://github.com/JafetCHVDev/sameday/actions/workflows/ci.yml)
+[![NAV mirror and on-chain verify](https://github.com/JafetCHVDev/sameday/actions/workflows/mirror.yml/badge.svg)](https://github.com/JafetCHVDev/sameday/actions/workflows/mirror.yml)
+
 Tokenized treasury funds on Stellar pay redemptions in one to three days, and
 most of them cannot be sold on chain at all. Sameday lets buyers the issuer has
 approved lock dollars and quote a small discount to NAV. A holder sells any
