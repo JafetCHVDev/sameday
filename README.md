@@ -81,7 +81,7 @@ the sale.
 
 | Check | Rule |
 | --- | --- |
-| Fresh | Oracle timestamp no older than the fund's limit (26 h, above RedStone's 24 h heartbeat) |
+| Fresh | Oracle timestamp no older than the fund's limit (26 h; RedStone pushes these feeds about every 12 hours, so one missed update still trades) |
 | Not from the future | No more than 60 s ahead of the ledger |
 | No jump | NAV within `max_move_bps` (50) of the reference price, times the days since that reference |
 | Slow reference | The reference moves at most once a day, so a broken feed cannot walk the price in small steps |
@@ -162,7 +162,7 @@ Node 24 or later.
 ```bash
 npm install
 cargo test           # 31 contract tests
-npm test             # app number handling tests
+npm test             # app number and error message tests
 npm run dev          # the app on http://localhost:5173, against the testnet contracts above
 ```
 

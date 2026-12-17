@@ -40,8 +40,8 @@ non-zero on any FAIL. It checks that:
 - every transaction hash in `docs/e2e-testnet.json` and
   `docs/stress-testnet.json` exists on testnet and succeeded.
 
-If the guard check fails with "price too old", RedStone has not published a
-new NAV for over a day (it publishes about once a day); sales resume when
+If the guard check fails with "price too old", RedStone has not pushed an
+update for over a day (it pushes about every 12 hours); sales resume when
 it does. This is the guard doing its job, not a bug.
 
 ## Tests and lint
@@ -50,7 +50,7 @@ it does. This is the guard doing its job, not a bug.
 cargo test                                # 31 contract tests
 cargo clippy --all-targets -- -D warnings
 cargo fmt --all --check
-npm test                                  # app number handling
+npm test                                  # app number and error message tests
 npm run build                             # type check and production build
 ```
 
