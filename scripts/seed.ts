@@ -1,6 +1,7 @@
-// Puts three buyer desks in the book so the demo has real depth. A desk is an
-// approved buyer that locks cash and quotes a discount to NAV.
-import { writeFileSync } from 'node:fs';
+// Puts six buyer desks in the book so the demo has real depth. A desk is an
+// approved buyer that locks cash and quotes a discount to NAV. Pass desk letters
+// to add only those: `npm run seed -- D E F`.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { client, dep, newInvestor, UNIT, usd } from './chain.ts';
 
 const [usdy, jtrsy] = dep.funds;
@@ -8,11 +9,16 @@ const desks = [
   { name: 'Desk A', bids: [[usdy, 4_000n, 10], [jtrsy, 4_000n, 6]] },
   { name: 'Desk B', bids: [[usdy, 3_000n, 18], [jtrsy, 3_000n, 15]] },
   { name: 'Desk C', bids: [[usdy, 2_500n, 35]] },
+  { name: 'Desk D', bids: [[usdy, 10_000n, 14]] },
+  { name: 'Desk E', bids: [[usdy, 10_000n, 22]] },
+  { name: 'Desk F', bids: [[jtrsy, 10_000n, 9]] },
 ] as const;
 
-const out: any[] = [];
+const only = process.argv.slice(2);
+const file = new URL('../deployments/testnet-seed.json', import.meta.url);
+const out: any[] = only.length ? JSON.parse(readFileSync(file, 'utf8')) : [];
 const week = BigInt(Math.floor(Date.now() / 1000) + 85 * 86_400);
-for (const desk of desks) {
+for (const desk of desks.filter((d) => !only.length || only.includes(d.name.slice(-1)))) {
   const kp = await newInvestor();
   const window = await client(dep.window, kp);
   for (const [fund, cash, bps] of desk.bids) {
@@ -26,4 +32,4 @@ for (const desk of desks) {
     out.push({ desk: desk.name, buyer: kp.publicKey(), fund: fund.code, cash: Number(cash), discountBps: bps, id: Number((sent.result as any)?.unwrap?.() ?? sent.result), tx: hash });
   }
 }
-writeFileSync(new URL('../deployments/testnet-seed.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');
+writeFileSync(file, JSON.stringify(out, null, 2) + '\n');

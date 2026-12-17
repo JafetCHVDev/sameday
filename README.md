@@ -170,7 +170,7 @@ To deploy your own copy to testnet from nothing:
 
 ```bash
 npm run deploy:testnet   # accounts, assets, contracts; writes deployments/testnet.json
-npm run seed             # three buyer desks with bids
+npm run seed             # six buyer desks with bids
 npm run e2e              # the end-to-end run, writes docs/e2e-testnet.json
 ```
 
