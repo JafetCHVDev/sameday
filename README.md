@@ -165,7 +165,7 @@ Node 24 or later.
 ```bash
 npm install
 cargo test           # 31 contract tests
-npm test             # app number and error message tests
+npm test             # app math, price guard and error message tests
 npm run dev          # the app on http://localhost:5173, against the testnet contracts above
 ```
 
@@ -186,7 +186,8 @@ npm run seed             # six buyer desks with bids
 npm run e2e              # the end-to-end run, writes docs/e2e-testnet.json
 ```
 
-The NAV mirror is refreshed every hour by `.github/workflows/mirror.yml`
+`.github/workflows/mirror.yml` copies the RedStone NAVs to the mirror on a
+schedule and on demand, then runs `npm run verify` against the deployment
 (`npm run mirror` by hand, with `RELAYER_SECRET` set).
 
 ## Repository
